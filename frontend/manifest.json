@@ -1,0 +1,13 @@
+{
+  "name": "Design System Analytics",
+  "id": "design-system-analytics",
+  "api": "1.0.0",
+  "main": "plugin.js",
+  "ui": "ui.html",
+  "capabilities": [],
+  "enableProposedApi": false,
+  "editorType": ["figma", "dev"],
+  "networkAccess": {
+    "allowedDomains": ["none"]
+  }
+}

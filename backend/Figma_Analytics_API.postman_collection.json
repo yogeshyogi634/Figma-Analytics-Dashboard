@@ -1,0 +1,501 @@
+{
+  "info": {
+    "name": "Figma Analytics API",
+    "description": "Complete API collection for Figma Design System Analytics",
+    "version": "1.0.0",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:5000/api",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "🔐 Authentication",
+      "item": [
+        {
+          "name": "Register User",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"John Doe\",\n  \"email\": \"john@example.com\",\n  \"password\": \"password123\",\n  \"role\": \"USER\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth/register",
+              "host": ["{{baseUrl}}"],
+              "path": ["auth", "register"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const response = pm.response.json();",
+                  "if (response.success && response.data.token) {",
+                  "    pm.environment.set('token', response.data.token);",
+                  "    pm.environment.set('userId', response.data.user.id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"john@example.com\",\n  \"password\": \"password123\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": ["{{baseUrl}}"],
+              "path": ["auth", "login"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Profile",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/auth/me",
+              "host": ["{{baseUrl}}"],
+              "path": ["auth", "me"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Update Profile",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"John Updated\",\n  \"email\": \"john.updated@example.com\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth/profile",
+              "host": ["{{baseUrl}}"],
+              "path": ["auth", "profile"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get User Stats",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/auth/stats",
+              "host": ["{{baseUrl}}"],
+              "path": ["auth", "stats"]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "📁 Projects",
+      "item": [
+        {
+          "name": "Create Project",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const response = pm.response.json();",
+                  "if (response.success && response.data.project) {",
+                  "    pm.environment.set('projectId', response.data.project.id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Design System Project\",\n  \"description\": \"Main design system for our app\",\n  \"figmaFileId\": \"abc123\",\n  \"figmaUrl\": \"https://www.figma.com/file/abc123/My-Design-File\",\n  \"settings\": {\n    \"autoAnalyze\": true,\n    \"notifications\": false\n  }\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/projects",
+              "host": ["{{baseUrl}}"],
+              "path": ["projects"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Projects",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/projects?page=1&limit=10",
+              "host": ["{{baseUrl}}"],
+              "path": ["projects"],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "10"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Project",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/projects/{{projectId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["projects", "{{projectId}}"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Update Project",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Updated Project Name\",\n  \"description\": \"Updated description\",\n  \"status\": \"ACTIVE\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/projects/{{projectId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["projects", "{{projectId}}"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Project Stats",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/projects/{{projectId}}/stats",
+              "host": ["{{baseUrl}}"],
+              "path": ["projects", "{{projectId}}", "stats"]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "📊 Analytics",
+      "item": [
+        {
+          "name": "Create Analysis",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"projectId\": \"{{projectId}}\",\n  \"overallUsage\": 78.5,\n  \"totalNodes\": 1234,\n  \"componentInstances\": 567,\n  \"masterComponents\": 89,\n  \"textNodes\": 345,\n  \"frameNodes\": 23,\n  \"analysisData\": {\n    \"components\": {\n      \"buttons\": { \"used\": 156, \"total\": 200, \"percentage\": 78 },\n      \"inputs\": { \"used\": 89, \"total\": 120, \"percentage\": 74.2 },\n      \"cards\": { \"used\": 234, \"total\": 280, \"percentage\": 83.6 }\n    },\n    \"frameAnalysis\": [\n      { \"name\": \"Homepage\", \"dsUsage\": 95.2, \"components\": 45, \"frames\": 8 },\n      { \"name\": \"Dashboard\", \"dsUsage\": 87.3, \"components\": 67, \"frames\": 12 }\n    ]\n  },\n  \"metadata\": {\n    \"source\": \"manual\",\n    \"version\": \"1.0.0\"\n  }\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/analytics",
+              "host": ["{{baseUrl}}"],
+              "path": ["analytics"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Analyses",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/analytics?page=1&limit=10&projectId={{projectId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["analytics"],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "10"
+                },
+                {
+                  "key": "projectId",
+                  "value": "{{projectId}}"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Dashboard",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/analytics/dashboard?timeRange=30d",
+              "host": ["{{baseUrl}}"],
+              "path": ["analytics", "dashboard"],
+              "query": [
+                {
+                  "key": "timeRange",
+                  "value": "30d"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Export Analytics",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/analytics/export?format=json&projectId={{projectId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["analytics", "export"],
+              "query": [
+                {
+                  "key": "format",
+                  "value": "json"
+                },
+                {
+                  "key": "projectId",
+                  "value": "{{projectId}}"
+                }
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "🧩 Components",
+      "item": [
+        {
+          "name": "Create Component",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"projectId\": \"{{projectId}}\",\n  \"name\": \"Primary Button\",\n  \"category\": \"BUTTONS\",\n  \"figmaId\": \"button_component_123\",\n  \"description\": \"Main CTA button component\",\n  \"usageCount\": 156,\n  \"totalCount\": 200,\n  \"variants\": [\"primary\", \"secondary\", \"danger\"],\n  \"properties\": {\n    \"hasVariants\": true,\n    \"isPublished\": true\n  }\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/components",
+              "host": ["{{baseUrl}}"],
+              "path": ["components"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Components",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/components?projectId={{projectId}}&category=BUTTONS",
+              "host": ["{{baseUrl}}"],
+              "path": ["components"],
+              "query": [
+                {
+                  "key": "projectId",
+                  "value": "{{projectId}}"
+                },
+                {
+                  "key": "category",
+                  "value": "BUTTONS"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Component Analytics",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/components/analytics?projectId={{projectId}}&timeRange=30d",
+              "host": ["{{baseUrl}}"],
+              "path": ["components", "analytics"],
+              "query": [
+                {
+                  "key": "projectId",
+                  "value": "{{projectId}}"
+                },
+                {
+                  "key": "timeRange",
+                  "value": "30d"
+                }
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "🎨 Figma Integration",
+      "item": [
+        {
+          "name": "Process Figma Analysis",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"projectId\": \"{{projectId}}\",\n  \"figmaFileId\": \"abc123xyz\",\n  \"figmaUrl\": \"https://www.figma.com/file/abc123xyz/My-Design-File\",\n  \"analysisData\": {\n    \"overall\": 78.5,\n    \"components\": {\n      \"buttons\": 156,\n      \"inputs\": 89,\n      \"cards\": 234,\n      \"modals\": 45,\n      \"navigation\": 98,\n      \"icons\": 445,\n      \"typography\": 678,\n      \"colors\": 234\n    },\n    \"frameAnalysis\": [\n      {\n        \"name\": \"Homepage\",\n        \"id\": \"frame_123\",\n        \"dsUsage\": 95.2,\n        \"components\": 45,\n        \"frames\": 8\n      },\n      {\n        \"name\": \"Dashboard\",\n        \"id\": \"frame_456\",\n        \"dsUsage\": 87.3,\n        \"components\": 67,\n        \"frames\": 12\n      }\n    ],\n    \"stats\": {\n      \"totalNodes\": 1234,\n      \"componentInstances\": 567,\n      \"masterComponents\": 89,\n      \"textNodes\": 345,\n      \"frameNodes\": 23,\n      \"uniqueComponents\": 45\n    },\n    \"colorUsage\": {\n      \"255,0,0\": 12,\n      \"0,255,0\": 8,\n      \"0,0,255\": 15\n    },\n    \"fontUsage\": {\n      \"Inter-Regular\": 234,\n      \"Inter-Bold\": 89,\n      \"Inter-Medium\": 156\n    }\n  },\n  \"metadata\": {\n    \"pluginVersion\": \"1.0.0\",\n    \"analysisDate\": \"2024-01-01T00:00:00Z\",\n    \"figmaVersion\": \"116.0.0\"\n  }\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/figma/analyze",
+              "host": ["{{baseUrl}}"],
+              "path": ["figma", "analyze"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Validate Figma URL",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"figmaUrl\": \"https://www.figma.com/file/abc123xyz/My-Design-File\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/figma/validate-url",
+              "host": ["{{baseUrl}}"],
+              "path": ["figma", "validate-url"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Figma Integration Status",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/figma/status",
+              "host": ["{{baseUrl}}"],
+              "path": ["figma", "status"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Figma File Info",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/figma/file/abc123xyz",
+              "host": ["{{baseUrl}}"],
+              "path": ["figma", "file", "abc123xyz"]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "🔧 Health Check",
+      "item": [
+        {
+          "name": "Health Check",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/../health",
+              "host": ["{{baseUrl}}"],
+              "path": ["..", "health"]
+            }
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}

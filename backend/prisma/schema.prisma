@@ -1,0 +1,179 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mongodb"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  email     String   @unique
+  name      String
+  password  String
+  avatar    String?
+  role      Role     @default(USER)
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Relations
+  projects    Project[]
+  teamMembers TeamMember[]
+  analyses    Analysis[]
+
+  @@map("users")
+}
+
+model Project {
+  id          String        @id @default(auto()) @map("_id") @db.ObjectId
+  name        String
+  description String?
+  figmaFileId String?       @unique
+  figmaUrl    String?
+  status      ProjectStatus @default(ACTIVE)
+  settings    Json? // Project-specific settings
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+
+  // Relations
+  ownerId     String       @db.ObjectId
+  owner       User         @relation(fields: [ownerId], references: [id])
+  teamMembers TeamMember[]
+  analyses    Analysis[]
+  components  Component[]
+  frames      Frame[]
+
+  @@map("projects")
+}
+
+model TeamMember {
+  id       String   @id @default(auto()) @map("_id") @db.ObjectId
+  role     TeamRole @default(VIEWER)
+  joinedAt DateTime @default(now())
+
+  // Relations
+  userId    String  @db.ObjectId
+  user      User    @relation(fields: [userId], references: [id])
+  projectId String  @db.ObjectId
+  project   Project @relation(fields: [projectId], references: [id])
+
+  @@unique([userId, projectId])
+  @@map("team_members")
+}
+
+model Analysis {
+  id                 String   @id @default(auto()) @map("_id") @db.ObjectId
+  overallUsage       Float // Overall design system usage percentage
+  totalNodes         Int // Total number of nodes analyzed
+  componentInstances Int // Number of component instances
+  masterComponents   Int // Number of master components
+  textNodes          Int // Number of text nodes
+  frameNodes         Int // Number of frame nodes
+  analysisData       Json // Complete analysis data
+  metadata           Json? // Additional metadata
+  createdAt          DateTime @default(now())
+
+  // Relations
+  projectId String  @db.ObjectId
+  project   Project @relation(fields: [projectId], references: [id])
+  userId    String  @db.ObjectId
+  user      User    @relation(fields: [userId], references: [id])
+
+  @@map("analyses")
+}
+
+model Component {
+  id          String            @id @default(auto()) @map("_id") @db.ObjectId
+  name        String
+  category    ComponentCategory
+  figmaId     String? // Figma component ID
+  description String?
+  usageCount  Int               @default(0)
+  totalCount  Int               @default(0)
+  percentage  Float             @default(0)
+  variants    String[]          @default([])
+  properties  Json? // Component properties and metadata
+  createdAt   DateTime          @default(now())
+  updatedAt   DateTime          @updatedAt
+
+  // Relations
+  projectId String  @db.ObjectId
+  project   Project @relation(fields: [projectId], references: [id])
+
+  @@map("components")
+}
+
+model Frame {
+  id             String   @id @default(auto()) @map("_id") @db.ObjectId
+  name           String
+  figmaId        String? // Figma frame ID
+  dsUsage        Float // Design system usage percentage for this frame
+  componentCount Int      @default(0)
+  frameCount     Int      @default(0)
+  metadata       Json? // Frame metadata
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  // Relations
+  projectId String  @db.ObjectId
+  project   Project @relation(fields: [projectId], references: [id])
+
+  @@map("frames")
+}
+
+model DesignToken {
+  id          String    @id @default(auto()) @map("_id") @db.ObjectId
+  name        String
+  type        TokenType
+  value       String // Token value (color, spacing, etc.)
+  category    String? // Token category
+  usageCount  Int       @default(0)
+  description String?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@map("design_tokens")
+}
+
+// Enums
+enum Role {
+  ADMIN
+  USER
+  VIEWER
+}
+
+enum ProjectStatus {
+  ACTIVE
+  ARCHIVED
+  DRAFT
+}
+
+enum TeamRole {
+  OWNER
+  EDITOR
+  VIEWER
+}
+
+enum ComponentCategory {
+  BUTTONS
+  INPUTS
+  CARDS
+  MODALS
+  NAVIGATION
+  ICONS
+  TYPOGRAPHY
+  COLORS
+  LAYOUT
+  OTHER
+}
+
+enum TokenType {
+  COLOR
+  SPACING
+  TYPOGRAPHY
+  BORDER
+  SHADOW
+  OTHER
+}
